@@ -1,0 +1,145 @@
+{
+  "name": "Orvado — Seedance 2.6 Image-to-Video Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "imageModel": "gpt-image-2.6-sunburst",
+        "imagePrompt": "Cinematic wide establishing shot of a sleek electric sports car parked along a misty coastal highway at golden hour, wet asphalt reflections, photorealistic 35mm photography",
+        "imageSize": "1536x1024",
+        "imageQuality": "high",
+        "imageCount": 1
+      },
+      "id": "orvado-keyframe-1",
+      "name": "Generate Keyframe (GPT Image 2.6)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "videoModel": "seedance-2.6",
+        "videoPrompt": "Smooth slow camera push-in as coastal mist drifts past the car, headlights softly glow, golden sunlight shimmers across the wet road",
+        "duration": 5,
+        "resolution": "720p",
+        "aspectRatio": "16:9",
+        "firstFrameUrl": "={{ $json.data?.[0]?.url || '' }}",
+        "waitForCompletion": true,
+        "maxWaitSeconds": 300
+      },
+      "id": "orvado-seedance-1",
+      "name": "Animate First Frame (Seedance 2.6)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [760, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-first-frame",
+              "name": "first_frame_url",
+              "value": "={{ $('Generate Keyframe (GPT Image 2.6)').item.json.data?.[0]?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-task-id",
+              "name": "task_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "field-status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "field-video-url",
+              "name": "video_url",
+              "value": "={{ $json.result?.videos?.[0]?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-cost-usd",
+              "name": "cost_usd",
+              "value": "={{ $json.final_cost_usd ?? $json.cost_usd ?? 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-output-1",
+      "name": "Format I2V Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1040, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Keyframe (GPT Image 2.6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Keyframe (GPT Image 2.6)": {
+      "main": [
+        [
+          {
+            "node": "Animate First Frame (Seedance 2.6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animate First Frame (Seedance 2.6)": {
+      "main": [
+        [
+          {
+            "node": "Format I2V Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

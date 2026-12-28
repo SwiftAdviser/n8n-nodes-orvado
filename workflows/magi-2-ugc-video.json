@@ -7,14 +7,34 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "complete",
+        "chatModel": "gpt-6.1-sol",
+        "systemPrompt": "You write concise visual direction prompts for 5-second vertical 9:16 UGC talking-head videos. Return only the single video prompt with no preamble.",
+        "chatPrompt": "Write a crisp 1080p vertical talking-head UGC prompt of a friendly SaaS founder speaking directly to camera in a sunlit home office with a studio microphone visible."
+      },
+      "id": "orvado-script-1",
+      "name": "Draft UGC Prompt (GPT-6.1 Sol)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
     },
     {
       "parameters": {
         "resource": "video",
         "operation": "generate",
         "videoModel": "magi-2",
-        "videoPrompt": "Friendly software founder speaking directly to camera in a bright home office, natural gestures, studio microphone visible, crisp 1080p",
+        "videoPrompt": "={{ $json.choices?.[0]?.message?.content || 'Friendly software founder speaking directly to camera in a bright home office, natural gestures, studio microphone visible, crisp 1080p' }}",
         "duration": 5,
         "resolution": "1080p",
         "aspectRatio": "9:16",
@@ -25,19 +45,98 @@
       "name": "Generate UGC Video (MAGI-2)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [520, 300],
+      "position": [760, 300],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
           "name": "Orvado API"
         }
       }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-prompt",
+              "name": "ugc_prompt",
+              "value": "={{ $('Draft UGC Prompt (GPT-6.1 Sol)').item.json.choices?.[0]?.message?.content || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-task-id",
+              "name": "task_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "field-status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "field-video-url",
+              "name": "video_url",
+              "value": "={{ $json.result?.videos?.[0]?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-cost-usd",
+              "name": "cost_usd",
+              "value": "={{ $json.final_cost_usd ?? $json.cost_usd ?? 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-output-1",
+      "name": "Format UGC Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1040, 300]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "Generate UGC Video (MAGI-2)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Draft UGC Prompt (GPT-6.1 Sol)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft UGC Prompt (GPT-6.1 Sol)": {
+      "main": [
+        [
+          {
+            "node": "Generate UGC Video (MAGI-2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate UGC Video (MAGI-2)": {
+      "main": [
+        [
+          {
+            "node": "Format UGC Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
 }

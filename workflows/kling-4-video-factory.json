@@ -1,5 +1,5 @@
 {
-  "name": "Orvado — Kling 4.0 & Seedance 2.6 AI Video Factory",
+  "name": "Orvado — Kling 4.0 AI Video Factory ($0.107/s)",
   "nodes": [
     {
       "parameters": {},
@@ -7,17 +7,27 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      scene: 'tokyo-neon',\n      prompt: 'Cinematic drone tracking shot over a neon-lit futuristic Tokyo street in rain, 35mm film grain, realistic reflections',\n      duration: 5,\n      resolution: '720p',\n      aspectRatio: '16:9'\n    }\n  },\n  {\n    json: {\n      scene: 'nordic-fjord',\n      prompt: 'Aerial sweeping shot over a misty Norwegian fjord at sunrise, dramatic golden light piercing low clouds, ultra-sharp cinematography',\n      duration: 5,\n      resolution: '720p',\n      aspectRatio: '16:9'\n    }\n  }\n];"
+      },
+      "id": "code-scenes-1",
+      "name": "Define Scene Briefs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
     },
     {
       "parameters": {
         "resource": "video",
         "operation": "generate",
         "videoModel": "kling-4.0",
-        "videoPrompt": "Cinematic drone tracking shot over a neon-lit futuristic Tokyo street in rain, 35mm film grain, realistic reflections",
-        "duration": 5,
-        "resolution": "720p",
-        "aspectRatio": "16:9",
+        "videoPrompt": "={{ $json.prompt }}",
+        "duration": "={{ $json.duration }}",
+        "resolution": "={{ $json.resolution }}",
+        "aspectRatio": "={{ $json.aspectRatio }}",
         "waitForCompletion": true,
         "maxWaitSeconds": 300
       },
@@ -25,19 +35,98 @@
       "name": "Generate Video (Kling 4.0)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [520, 300],
+      "position": [720, 300],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
           "name": "Orvado API"
         }
       }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-scene",
+              "name": "scene",
+              "value": "={{ $('Define Scene Briefs').item.json.scene }}",
+              "type": "string"
+            },
+            {
+              "id": "field-task-id",
+              "name": "task_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "field-status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "field-video-url",
+              "name": "video_url",
+              "value": "={{ $json.result?.videos?.[0]?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "field-cost-usd",
+              "name": "cost_usd",
+              "value": "={{ $json.final_cost_usd ?? $json.cost_usd ?? 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-output-1",
+      "name": "Extract Video Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 300]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "Generate Video (Kling 4.0)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Define Scene Briefs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Scene Briefs": {
+      "main": [
+        [
+          {
+            "node": "Generate Video (Kling 4.0)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video (Kling 4.0)": {
+      "main": [
+        [
+          {
+            "node": "Extract Video Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
 }

@@ -1,0 +1,99 @@
+{
+  "name": "Orvado — Live Pricing Monitor (/v1/pricing)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 220]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule-1",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 400]
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "pricing",
+        "modalityFilter": ""
+      },
+      "id": "orvado-pricing-1",
+      "name": "Fetch Live Pricing (Orvado)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [500, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Change targetModality to 'video', 'image', 'text', or 'all'\nconst targetModality = 'video';\nconst payload = $input.first().json;\nconst updatedAt = payload.updated_at || new Date().toISOString();\nconst models = Array.isArray(payload.data) ? payload.data : [];\n\nconst filtered = targetModality === 'all'\n  ? models\n  : models.filter((m) => m.modality === targetModality);\n\nreturn filtered.map((m) => {\n  const p = m.pricing || {};\n  const basePriceUsd =\n    p.per_second_usd ??\n    p.per_image_usd ??\n    p.input_per_1m_usd ??\n    null;\n  return {\n    json: {\n      id: m.id,\n      vendor: m.vendor,\n      modality: m.modality,\n      unit: p.unit || 'unknown',\n      base_price_usd: basePriceUsd,\n      pricing: p,\n      updated_at: updatedAt\n    }\n  };\n});"
+      },
+      "id": "code-filter-1",
+      "name": "Filter by Modality",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Pricing (Orvado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Pricing (Orvado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Pricing (Orvado)": {
+      "main": [
+        [
+          {
+            "node": "Filter by Modality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "name": "Orvado — Nano Banana 3 E-Commerce 1K/2K Batch ($0.025–$0.03)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      sku: 'SNEAKER-101',\n      variant: '1K Catalog Thumbnail',\n      imageSize: '1024x1024',\n      prompt: 'Clean e-commerce packshot of white minimalist leather sneakers centered on seamless light gray studio backdrop, soft shadow, crisp stitching detail'\n    }\n  },\n  {\n    json: {\n      sku: 'SNEAKER-101',\n      variant: '2K Hero Lifestyle',\n      imageSize: '2048x2048',\n      prompt: 'High-resolution 2K editorial campaign shot of white minimalist leather sneakers resting on architectural concrete steps in warm afternoon sunlight'\n    }\n  },\n  {\n    json: {\n      sku: 'SERUM-204',\n      variant: '1K Catalog Thumbnail',\n      imageSize: '1024x1024',\n      prompt: 'Luxury skincare amber glass dropper bottle on pure white studio surface, crisp label highlights, clean commercial packshot'\n    }\n  },\n  {\n    json: {\n      sku: 'SERUM-204',\n      variant: '2K Hero Lifestyle',\n      imageSize: '2048x2048',\n      prompt: 'High-resolution 2K botanical skincare photography of an amber glass dropper bottle on travertine stone beside water droplets and eucalyptus leaves, sunlit studio'\n    }\n  }\n];"
+      },
+      "id": "code-batch-1",
+      "name": "Prepare 1K/2K SKU Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "imageModel": "nano-banana-3",
+        "imagePrompt": "={{ $json.prompt }}",
+        "imageSize": "={{ $json.imageSize }}",
+        "imageQuality": "high",
+        "imageCount": 1
+      },
+      "id": "orvado-nb3-1",
+      "name": "Generate Image (Nano Banana 3)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [740, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-sku",
+              "name": "sku",
+              "value": "={{ $('Prepare 1K/2K SKU Batch').item.json.sku }}",
+              "type": "string"
+            },
+            {
+              "id": "field-variant",
+              "name": "variant",
+              "value": "={{ $('Prepare 1K/2K SKU Batch').item.json.variant }}",
+              "type": "string"
+            },
+            {
+              "id": "field-size",
+              "name": "size",
+              "value": "={{ $('Prepare 1K/2K SKU Batch').item.json.imageSize }}",
+              "type": "string"
+            },
+            {
+              "id": "field-image-url",
+              "name": "image_url",
+              "value": "={{ $json.data?.[0]?.url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-output-1",
+      "name": "Collect Batch Results",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare 1K/2K SKU Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare 1K/2K SKU Batch": {
+      "main": [
+        [
+          {
+            "node": "Generate Image (Nano Banana 3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image (Nano Banana 3)": {
+      "main": [
+        [
+          {
+            "node": "Collect Batch Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

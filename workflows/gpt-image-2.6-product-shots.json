@@ -1,5 +1,5 @@
 {
-  "name": "Orvado — Bulk GPT Image 2.6 ($0.02/1K) & Nano Banana 3 Product Shots",
+  "name": "Orvado — GPT Image 2.6 Product Shots ($0.02/1K)",
   "nodes": [
     {
       "parameters": {},
@@ -7,35 +7,112 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      sku: 'ESPRESSO-01',\n      prompt: 'Minimalist studio product photography of a matte black espresso machine on warm travertine stone, soft morning window light, sharp focus',\n      size: '1024x1024',\n      quality: 'high'\n    }\n  },\n  {\n    json: {\n      sku: 'KETTLE-02',\n      prompt: 'Editorial studio product shot of a brushed steel gooseneck pour-over kettle on pale oak wood, soft diffused lighting, subtle steam, clean background',\n      size: '1024x1024',\n      quality: 'high'\n    }\n  },\n  {\n    json: {\n      sku: 'WATCH-03',\n      prompt: 'Macro commercial product photography of a titanium minimalist chronograph watch resting on dark slate, crisp rim lighting, shallow depth of field',\n      size: '1024x1024',\n      quality: 'high'\n    }\n  }\n];"
+      },
+      "id": "code-products-1",
+      "name": "Define Product Shots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
     },
     {
       "parameters": {
         "resource": "image",
         "operation": "generate",
         "imageModel": "gpt-image-2.6-sunburst",
-        "imagePrompt": "Minimalist studio product photography of a matte black espresso machine on warm travertine stone, soft morning window light, sharp focus",
-        "imageSize": "1024x1024",
-        "imageQuality": "high",
+        "imagePrompt": "={{ $json.prompt }}",
+        "imageSize": "={{ $json.size }}",
+        "imageQuality": "={{ $json.quality }}",
         "imageCount": 1
       },
       "id": "orvado-image-1",
       "name": "Generate Image (GPT Image 2.6)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [520, 300],
+      "position": [720, 300],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
           "name": "Orvado API"
         }
       }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-sku",
+              "name": "sku",
+              "value": "={{ $('Define Product Shots').item.json.sku }}",
+              "type": "string"
+            },
+            {
+              "id": "field-size",
+              "name": "size",
+              "value": "={{ $('Define Product Shots').item.json.size }}",
+              "type": "string"
+            },
+            {
+              "id": "field-image-url",
+              "name": "image_url",
+              "value": "={{ $json.data?.[0]?.url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-output-1",
+      "name": "Format Shot Catalog",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [980, 300]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "Generate Image (GPT Image 2.6)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Define Product Shots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Product Shots": {
+      "main": [
+        [
+          {
+            "node": "Generate Image (GPT Image 2.6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image (GPT Image 2.6)": {
+      "main": [
+        [
+          {
+            "node": "Format Shot Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
 }
