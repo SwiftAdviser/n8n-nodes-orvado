@@ -1,0 +1,43 @@
+{
+  "name": "Orvado — Kling 4.0 & Seedance 2.6 AI Video Factory",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "videoModel": "kling-4.0",
+        "videoPrompt": "Cinematic drone tracking shot over a neon-lit futuristic Tokyo street in rain, 35mm film grain, realistic reflections",
+        "duration": 5,
+        "resolution": "720p",
+        "aspectRatio": "16:9",
+        "waitForCompletion": true,
+        "maxWaitSeconds": 300
+      },
+      "id": "orvado-video-1",
+      "name": "Generate Video (Kling 4.0)",
+      "type": "n8n-nodes-orvado.orvado",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "credentials": {
+        "orvadoApi": {
+          "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
+          "name": "Orvado API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Generate Video (Kling 4.0)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
