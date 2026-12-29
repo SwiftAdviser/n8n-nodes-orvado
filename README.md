@@ -1,6 +1,6 @@
 # n8n-nodes-orvado
 
-Official n8n community node for **[Orvado](https://orvado.dev)** — one OpenAI-compatible API key with automatic multi-supplier failover and automatic refunds on failed generations.
+Official n8n community node for **[Orvado](https://orvado.dev)** — one OpenAI-compatible API key for video, image and chat models. Video jobs that end as `failed` are refunded in full.
 
 ## Supported Resources
 

@@ -6,11 +6,8 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
-
-function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { NodeApiError, NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
+import type { JsonObject } from 'n8n-workflow';
 
 export class Orvado implements INodeType {
 	description: INodeTypeDescription = {
@@ -25,8 +22,9 @@ export class Orvado implements INodeType {
 		defaults: {
 			name: 'Orvado',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
+		usableAsTool: true,
 		credentials: [
 			{
 				name: 'orvadoApi',
@@ -56,7 +54,7 @@ export class Orvado implements INodeType {
 				displayOptions: { show: { resource: ['video'] } },
 				options: [
 					{
-						name: 'Generate Video (Async + Poll)',
+						name: 'Generate',
 						value: 'generate',
 						description: 'Submit an async video task and optionally wait until completion',
 						action: 'Generate a video',
@@ -79,7 +77,7 @@ export class Orvado implements INodeType {
 				displayOptions: { show: { resource: ['image'] } },
 				options: [
 					{
-						name: 'Generate Image',
+						name: 'Generate',
 						value: 'generate',
 						description: 'Generate images with GPT Image 2.6 or Nano Banana',
 						action: 'Generate an image',
@@ -342,115 +340,123 @@ export class Orvado implements INodeType {
 		const baseUrl = String(credentials.baseUrl || 'https://orvado.dev/v1').replace(/\/+$/, '');
 
 		for (let i = 0; i < items.length; i++) {
-			const resource = this.getNodeParameter('resource', i) as string;
-			const operation = this.getNodeParameter('operation', i) as string;
+			try {
+				const resource = this.getNodeParameter('resource', i) as string;
+				const operation = this.getNodeParameter('operation', i) as string;
 
-			if (resource === 'video' && operation === 'generate') {
-				const model = this.getNodeParameter('videoModel', i) as string;
-				const prompt = this.getNodeParameter('videoPrompt', i) as string;
-				const duration = this.getNodeParameter('duration', i) as number;
-				const resolution = this.getNodeParameter('resolution', i) as string;
-				const aspectRatio = this.getNodeParameter('aspectRatio', i) as string;
-				const firstFrameUrl = this.getNodeParameter('firstFrameUrl', i) as string;
-				const waitForCompletion = this.getNodeParameter('waitForCompletion', i) as boolean;
+				if (resource === 'video' && operation === 'generate') {
+					const model = this.getNodeParameter('videoModel', i) as string;
+					const prompt = this.getNodeParameter('videoPrompt', i) as string;
+					const duration = this.getNodeParameter('duration', i) as number;
+					const resolution = this.getNodeParameter('resolution', i) as string;
+					const aspectRatio = this.getNodeParameter('aspectRatio', i) as string;
+					const firstFrameUrl = this.getNodeParameter('firstFrameUrl', i) as string;
+					const waitForCompletion = this.getNodeParameter('waitForCompletion', i) as boolean;
 
-				const body: IDataObject = {
-					model,
-					prompt,
-					duration,
-					resolution,
-					aspect_ratio: aspectRatio,
-				};
-				if (firstFrameUrl.trim()) {
-					body.first_frame = firstFrameUrl.trim();
-				}
-
-				const idempotencyKey = `n8n-${crypto.randomUUID()}`;
-				let task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
-					method: 'POST',
-					url: `${baseUrl}/async/videos`,
-					headers: { 'Idempotency-Key': idempotencyKey },
-					body,
-					json: true,
-				})) as IDataObject;
-
-				if (waitForCompletion && task.id) {
-					const maxWaitSeconds = this.getNodeParameter('maxWaitSeconds', i) as number;
-					const deadline = Date.now() + maxWaitSeconds * 1000;
-					while (Date.now() < deadline) {
-						const status = String(task.status || '');
-						if (status === 'completed' || status === 'failed') {
-							break;
-						}
-						await sleep(5000);
-						task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
-							method: 'GET',
-							url: `${baseUrl}/async/videos/${encodeURIComponent(String(task.id))}`,
-							json: true,
-						})) as IDataObject;
+					const body: IDataObject = {
+						model,
+						prompt,
+						duration,
+						resolution,
+						aspect_ratio: aspectRatio,
+					};
+					if (firstFrameUrl.trim()) {
+						body.first_frame = firstFrameUrl.trim();
 					}
+
+					const idempotencyKey = `n8n-${crypto.randomUUID()}`;
+					let task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+						method: 'POST',
+						url: `${baseUrl}/async/videos`,
+						headers: { 'Idempotency-Key': idempotencyKey },
+						body,
+						json: true,
+					})) as IDataObject;
+
+					if (waitForCompletion && task.id) {
+						const maxWaitSeconds = this.getNodeParameter('maxWaitSeconds', i) as number;
+						const deadline = Date.now() + maxWaitSeconds * 1000;
+						while (Date.now() < deadline) {
+							const status = String(task.status || '');
+							if (['completed', 'failed', 'cancelled'].includes(status)) {
+								break;
+							}
+							await sleep(5000);
+							task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+								method: 'GET',
+								url: `${baseUrl}/async/videos/${encodeURIComponent(String(task.id))}`,
+								json: true,
+							})) as IDataObject;
+						}
+					}
+
+					returnData.push({ json: task, pairedItem: { item: i } });
+				} else if (resource === 'video' && operation === 'getTask') {
+					const taskId = this.getNodeParameter('taskId', i) as string;
+					const task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+						method: 'GET',
+						url: `${baseUrl}/async/videos/${encodeURIComponent(taskId.trim())}`,
+						json: true,
+					})) as IDataObject;
+					returnData.push({ json: task, pairedItem: { item: i } });
+				} else if (resource === 'image' && operation === 'generate') {
+					const model = this.getNodeParameter('imageModel', i) as string;
+					const prompt = this.getNodeParameter('imagePrompt', i) as string;
+					const size = this.getNodeParameter('imageSize', i) as string;
+					const quality = this.getNodeParameter('imageQuality', i) as string;
+					const n = this.getNodeParameter('imageCount', i) as number;
+
+					const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+						method: 'POST',
+						url: `${baseUrl}/images/generations`,
+						body: { model, prompt, size, quality, n },
+						json: true,
+					})) as IDataObject;
+					returnData.push({ json: resp, pairedItem: { item: i } });
+				} else if (resource === 'chat' && operation === 'complete') {
+					const model = this.getNodeParameter('chatModel', i) as string;
+					const systemPrompt = this.getNodeParameter('systemPrompt', i) as string;
+					const prompt = this.getNodeParameter('chatPrompt', i) as string;
+
+					const messages: IDataObject[] = [];
+					if (systemPrompt.trim()) {
+						messages.push({ role: 'system', content: systemPrompt.trim() });
+					}
+					messages.push({ role: 'user', content: prompt });
+
+					const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+						method: 'POST',
+						url: `${baseUrl}/chat/completions`,
+						body: { model, messages },
+						json: true,
+					})) as IDataObject;
+					returnData.push({ json: resp, pairedItem: { item: i } });
+				} else if (resource === 'catalog' && operation === 'pricing') {
+					const modality = this.getNodeParameter('modalityFilter', i) as string;
+					const qs: IDataObject = {};
+					if (modality) {
+						qs.modality = modality;
+					}
+					const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
+						method: 'GET',
+						url: `${baseUrl}/pricing`,
+						qs,
+						json: true,
+					})) as IDataObject;
+					returnData.push({ json: resp, pairedItem: { item: i } });
+				} else {
+					throw new NodeOperationError(
+						this.getNode(),
+						`Unsupported resource/operation: ${resource}/${operation}`,
+						{ itemIndex: i },
+					);
 				}
-
-				returnData.push({ json: task, pairedItem: { item: i } });
-			} else if (resource === 'video' && operation === 'getTask') {
-				const taskId = this.getNodeParameter('taskId', i) as string;
-				const task = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
-					method: 'GET',
-					url: `${baseUrl}/async/videos/${encodeURIComponent(taskId.trim())}`,
-					json: true,
-				})) as IDataObject;
-				returnData.push({ json: task, pairedItem: { item: i } });
-			} else if (resource === 'image' && operation === 'generate') {
-				const model = this.getNodeParameter('imageModel', i) as string;
-				const prompt = this.getNodeParameter('imagePrompt', i) as string;
-				const size = this.getNodeParameter('imageSize', i) as string;
-				const quality = this.getNodeParameter('imageQuality', i) as string;
-				const n = this.getNodeParameter('imageCount', i) as number;
-
-				const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
-					method: 'POST',
-					url: `${baseUrl}/images/generations`,
-					body: { model, prompt, size, quality, n },
-					json: true,
-				})) as IDataObject;
-				returnData.push({ json: resp, pairedItem: { item: i } });
-			} else if (resource === 'chat' && operation === 'complete') {
-				const model = this.getNodeParameter('chatModel', i) as string;
-				const systemPrompt = this.getNodeParameter('systemPrompt', i) as string;
-				const prompt = this.getNodeParameter('chatPrompt', i) as string;
-
-				const messages: IDataObject[] = [];
-				if (systemPrompt.trim()) {
-					messages.push({ role: 'system', content: systemPrompt.trim() });
+			} catch (error) {
+				if (this.continueOnFail()) {
+					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+					continue;
 				}
-				messages.push({ role: 'user', content: prompt });
-
-				const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
-					method: 'POST',
-					url: `${baseUrl}/chat/completions`,
-					body: { model, messages },
-					json: true,
-				})) as IDataObject;
-				returnData.push({ json: resp, pairedItem: { item: i } });
-			} else if (resource === 'catalog' && operation === 'pricing') {
-				const modality = this.getNodeParameter('modalityFilter', i) as string;
-				const qs: IDataObject = {};
-				if (modality) {
-					qs.modality = modality;
-				}
-				const resp = (await this.helpers.httpRequest({
-					method: 'GET',
-					url: `${baseUrl}/pricing`,
-					qs,
-					json: true,
-				})) as IDataObject;
-				returnData.push({ json: resp, pairedItem: { item: i } });
-			} else {
-				throw new NodeOperationError(
-					this.getNode(),
-					`Unsupported resource/operation: ${resource}/${operation}`,
-					{ itemIndex: i },
-				);
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 

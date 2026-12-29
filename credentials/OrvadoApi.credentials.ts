@@ -1,4 +1,5 @@
 import type {
+	Icon,
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
@@ -8,7 +9,8 @@ import type {
 export class OrvadoApi implements ICredentialType {
 	name = 'orvadoApi';
 	displayName = 'Orvado API';
-	documentationUrl = 'https://orvado.dev/v1/pricing';
+	icon: Icon = 'file:../nodes/Orvado/orvado.svg';
+	documentationUrl = 'https://docs.orvado.dev';
 
 	properties: INodeProperties[] = [
 		{
