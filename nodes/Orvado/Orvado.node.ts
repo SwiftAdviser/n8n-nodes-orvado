@@ -361,7 +361,9 @@ export class Orvado implements INodeType {
 						aspect_ratio: aspectRatio,
 					};
 					if (firstFrameUrl.trim()) {
-						body.first_frame = firstFrameUrl.trim();
+						body.content = [
+							{ type: 'image_url', image_url: { url: firstFrameUrl.trim() }, role: 'first_frame' },
+						];
 					}
 
 					const idempotencyKey = `n8n-${crypto.randomUUID()}`;
@@ -409,7 +411,8 @@ export class Orvado implements INodeType {
 					const resp = (await this.helpers.httpRequestWithAuthentication.call(this, 'orvadoApi', {
 						method: 'POST',
 						url: `${baseUrl}/images/generations`,
-						body: { model, prompt, size, quality, n },
+						// Ask for links: without this the API can return base64, which video nodes cannot use.
+						body: { model, prompt, size, quality, n, response_format: 'url' },
 						json: true,
 					})) as IDataObject;
 					returnData.push({ json: resp, pairedItem: { item: i } });
