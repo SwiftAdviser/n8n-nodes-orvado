@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-orvado",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community node for Orvado AI Gateway — Video (Kling 4.0, MAGI-2, Seedance 2.6, Runway Gen-4.5), Image (GPT Image 2.6, Nano Banana 3), and LLM APIs with automatic multi-supplier failover.",
   "keywords": [
     "n8n-community-node-package",
@@ -44,11 +44,12 @@
     ]
   },
   "devDependencies": {
+    "@n8n/eslint-plugin-community-nodes": "*",
     "@types/node": "^22.0.0",
+    "eslint": "^9.39.4",
+    "eslint-plugin-n8n-nodes-base": "^2.0.0",
     "n8n-workflow": "^1.82.0",
     "typescript": "^5.7.0",
-    "@n8n/eslint-plugin-community-nodes": "*",
-    "eslint": "^9.39.4",
     "typescript-eslint": "^8.0.0"
   },
   "peerDependencies": {
