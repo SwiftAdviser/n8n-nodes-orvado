@@ -9,7 +9,10 @@ import type {
 export class OrvadoApi implements ICredentialType {
 	name = 'orvadoApi';
 	displayName = 'Orvado API';
-	icon: Icon = 'file:../nodes/Orvado/orvado.svg';
+	icon: Icon = {
+		light: 'file:../nodes/Orvado/orvado.svg',
+		dark: 'file:../nodes/Orvado/orvado.dark.svg',
+	};
 	documentationUrl = 'https://docs.orvado.dev';
 
 	properties: INodeProperties[] = [

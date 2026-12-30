@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +20,10 @@
       "name": "Define Scene Briefs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [460, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
@@ -28,14 +34,16 @@
         "duration": "={{ $json.duration }}",
         "resolution": "={{ $json.resolution }}",
         "aspectRatio": "={{ $json.aspectRatio }}",
-        "waitForCompletion": true,
-        "maxWaitSeconds": 300
+        "waitForCompletion": true
       },
       "id": "orvado-video-1",
       "name": "Generate Video (Kling 4.0)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [720, 300],
+      "position": [
+        720,
+        300
+      ],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
@@ -85,7 +93,10 @@
       "name": "Extract Video Output",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [980, 300]
+      "position": [
+        980,
+        300
+      ]
     }
   ],
   "connections": {

@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +20,10 @@
       "name": "Define Product Shots",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [460, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,7 +39,10 @@
       "name": "Generate Image (GPT Image 2.6)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [720, 300],
+      "position": [
+        720,
+        300
+      ],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
@@ -71,7 +80,10 @@
       "name": "Format Shot Catalog",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [980, 300]
+      "position": [
+        980,
+        300
+      ]
     }
   ],
   "connections": {

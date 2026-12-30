@@ -3,7 +3,8 @@ import n8nNodesBase from 'eslint-plugin-n8n-nodes-base';
 import tseslint from 'typescript-eslint';
 
 export default [
-	{ ignores: ['dist/**', 'node_modules/**'] },
+	// Tests are not published and import the test runner, which the node rules forbid.
+	{ ignores: ['dist/**', 'node_modules/**', 'test/**'] },
 	{ files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
 	{
 		files: ['**/package.json'],

@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +20,10 @@
       "name": "Prepare 1K/2K SKU Batch",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [460, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
@@ -33,7 +39,10 @@
       "name": "Generate Image (Nano Banana 3)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [740, 300],
+      "position": [
+        740,
+        300
+      ],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
@@ -77,7 +86,10 @@
       "name": "Collect Batch Results",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1020, 300]
+      "position": [
+        1020,
+        300
+      ]
     }
   ],
   "connections": {

@@ -13,7 +13,7 @@ export class Orvado implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Orvado',
 		name: 'orvado',
-		icon: 'file:orvado.svg',
+		icon: { light: 'file:orvado.svg', dark: 'file:orvado.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
@@ -124,6 +124,7 @@ export class Orvado implements INodeType {
 				displayName: 'Model',
 				name: 'videoModel',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				options: [
 					{ name: 'Kling 4.0 (720p/1080p)', value: 'kling-4.0' },
@@ -155,6 +156,7 @@ export class Orvado implements INodeType {
 				displayName: 'Duration (Seconds)',
 				name: 'duration',
 				type: 'number',
+				required: true,
 				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				default: 5,
 			},
@@ -162,6 +164,7 @@ export class Orvado implements INodeType {
 				displayName: 'Resolution',
 				name: 'resolution',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				options: [
 					{ name: '480p', value: '480p' },
@@ -175,6 +178,7 @@ export class Orvado implements INodeType {
 				displayName: 'Aspect Ratio',
 				name: 'aspectRatio',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				options: [
 					{ name: '16:9', value: '16:9' },
@@ -185,28 +189,52 @@ export class Orvado implements INodeType {
 				default: '16:9',
 			},
 			{
-				displayName: 'First Frame Image URL',
-				name: 'firstFrameUrl',
-				type: 'string',
-				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
-				default: '',
-				description: 'Optional HTTP(S) image URL for image-to-video generation',
-			},
-			{
 				displayName: 'Wait for Completion',
 				name: 'waitForCompletion',
 				type: 'boolean',
+				required: true,
 				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				default: true,
 				description: 'Whether to poll /v1/async/videos/{ID} until the video finishes',
 			},
 			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add option',
+				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
+				default: {},
+				options: [
+					{
+						displayName: 'First Frame Image URL',
+						name: 'firstFrameUrl',
+						type: 'string',
+						default: '',
+						description: 'Public HTTP(S) image URL for image-to-video generation',
+					},
+					{
+						displayName: 'Max Wait (Seconds)',
+						name: 'maxWaitSeconds',
+						type: 'number',
+						default: 300,
+						description: 'How long to poll when Wait for Completion is on',
+					},
+				],
+			},
+			// Hidden: these moved into Additional Options in 0.1.4. Workflows saved with 0.1.3 or
+			// earlier still store them at the top level, and n8n drops values of undeclared fields.
+			{
+				displayName: 'First Frame Image URL',
+				name: 'firstFrameUrl',
+				type: 'hidden',
+				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
+				default: '',
+			},
+			{
 				displayName: 'Max Wait (Seconds)',
 				name: 'maxWaitSeconds',
-				type: 'number',
-				displayOptions: {
-					show: { resource: ['video'], operation: ['generate'], waitForCompletion: [true] },
-				},
+				type: 'hidden',
+				displayOptions: { show: { resource: ['video'], operation: ['generate'] } },
 				default: 300,
 			},
 			// Video Get Task parameters
@@ -224,6 +252,7 @@ export class Orvado implements INodeType {
 				displayName: 'Model',
 				name: 'imageModel',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['image'], operation: ['generate'] } },
 				options: [
 					{ name: 'GPT Image 2.5 Flare', value: 'gpt-image-2.5-flare' },
@@ -251,6 +280,7 @@ export class Orvado implements INodeType {
 				displayName: 'Size',
 				name: 'imageSize',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['image'], operation: ['generate'] } },
 				options: [
 					{ name: '1024x1024 (1K Square)', value: '1024x1024' },
@@ -265,6 +295,7 @@ export class Orvado implements INodeType {
 				displayName: 'Quality',
 				name: 'imageQuality',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['image'], operation: ['generate'] } },
 				options: [
 					{ name: 'Auto', value: 'auto' },
@@ -278,6 +309,7 @@ export class Orvado implements INodeType {
 				displayName: 'Count (N)',
 				name: 'imageCount',
 				type: 'number',
+				required: true,
 				displayOptions: { show: { resource: ['image'], operation: ['generate'] } },
 				default: 1,
 			},
@@ -286,6 +318,7 @@ export class Orvado implements INodeType {
 				displayName: 'Model',
 				name: 'chatModel',
 				type: 'options',
+				required: true,
 				displayOptions: { show: { resource: ['chat'], operation: ['complete'] } },
 				options: [
 					{ name: 'Claude Opus 5.5', value: 'claude-opus-5-5' },
@@ -300,14 +333,6 @@ export class Orvado implements INodeType {
 				default: 'gpt-6.1-sol',
 			},
 			{
-				displayName: 'System Prompt',
-				name: 'systemPrompt',
-				type: 'string',
-				typeOptions: { rows: 2 },
-				displayOptions: { show: { resource: ['chat'], operation: ['complete'] } },
-				default: '',
-			},
-			{
 				displayName: 'Prompt',
 				name: 'chatPrompt',
 				type: 'string',
@@ -316,18 +341,60 @@ export class Orvado implements INodeType {
 				displayOptions: { show: { resource: ['chat'], operation: ['complete'] } },
 				default: '',
 			},
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add option',
+				displayOptions: { show: { resource: ['chat'], operation: ['complete'] } },
+				default: {},
+				options: [
+					{
+						displayName: 'System Prompt',
+						name: 'systemPrompt',
+						type: 'string',
+						typeOptions: { rows: 2 },
+						default: '',
+					},
+				],
+			},
+			// Hidden for workflows saved with 0.1.3 or earlier, see above.
+			{
+				displayName: 'System Prompt',
+				name: 'systemPrompt',
+				type: 'hidden',
+				displayOptions: { show: { resource: ['chat'], operation: ['complete'] } },
+				default: '',
+			},
 			// Catalog parameters
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add option',
+				displayOptions: { show: { resource: ['catalog'], operation: ['pricing'] } },
+				default: {},
+				options: [
+					{
+						displayName: 'Modality Filter',
+						name: 'modalityFilter',
+						type: 'options',
+						options: [
+							{ name: 'All', value: '' },
+							{ name: 'Video', value: 'video' },
+							{ name: 'Image', value: 'image' },
+							{ name: 'Text', value: 'text' },
+						],
+						default: '',
+					},
+				],
+			},
+			// Hidden for workflows saved with 0.1.3 or earlier, see above.
 			{
 				displayName: 'Modality Filter',
 				name: 'modalityFilter',
-				type: 'options',
+				type: 'hidden',
 				displayOptions: { show: { resource: ['catalog'], operation: ['pricing'] } },
-				options: [
-					{ name: 'All', value: '' },
-					{ name: 'Video', value: 'video' },
-					{ name: 'Image', value: 'image' },
-					{ name: 'Text', value: 'text' },
-				],
 				default: '',
 			},
 		],
@@ -343,6 +410,7 @@ export class Orvado implements INodeType {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
+				const options = this.getNodeParameter('additionalOptions', i, {}) as IDataObject;
 
 				if (resource === 'video' && operation === 'generate') {
 					const model = this.getNodeParameter('videoModel', i) as string;
@@ -350,7 +418,8 @@ export class Orvado implements INodeType {
 					const duration = this.getNodeParameter('duration', i) as number;
 					const resolution = this.getNodeParameter('resolution', i) as string;
 					const aspectRatio = this.getNodeParameter('aspectRatio', i) as string;
-					const firstFrameUrl = this.getNodeParameter('firstFrameUrl', i) as string;
+					const firstFrameUrl = (options.firstFrameUrl ??
+						this.getNodeParameter('firstFrameUrl', i)) as string;
 					const waitForCompletion = this.getNodeParameter('waitForCompletion', i) as boolean;
 
 					const body: IDataObject = {
@@ -376,7 +445,8 @@ export class Orvado implements INodeType {
 					})) as IDataObject;
 
 					if (waitForCompletion && task.id) {
-						const maxWaitSeconds = this.getNodeParameter('maxWaitSeconds', i) as number;
+						const maxWaitSeconds = (options.maxWaitSeconds ??
+							this.getNodeParameter('maxWaitSeconds', i)) as number;
 						const deadline = Date.now() + maxWaitSeconds * 1000;
 						while (Date.now() < deadline) {
 							const status = String(task.status || '');
@@ -418,7 +488,8 @@ export class Orvado implements INodeType {
 					returnData.push({ json: resp, pairedItem: { item: i } });
 				} else if (resource === 'chat' && operation === 'complete') {
 					const model = this.getNodeParameter('chatModel', i) as string;
-					const systemPrompt = this.getNodeParameter('systemPrompt', i) as string;
+					const systemPrompt = (options.systemPrompt ??
+						this.getNodeParameter('systemPrompt', i)) as string;
 					const prompt = this.getNodeParameter('chatPrompt', i) as string;
 
 					const messages: IDataObject[] = [];
@@ -435,7 +506,8 @@ export class Orvado implements INodeType {
 					})) as IDataObject;
 					returnData.push({ json: resp, pairedItem: { item: i } });
 				} else if (resource === 'catalog' && operation === 'pricing') {
-					const modality = this.getNodeParameter('modalityFilter', i) as string;
+					const modality = (options.modalityFilter ??
+						this.getNodeParameter('modalityFilter', i)) as string;
 					const qs: IDataObject = {};
 					if (modality) {
 						qs.modality = modality;

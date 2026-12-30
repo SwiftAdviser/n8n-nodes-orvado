@@ -7,7 +7,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -23,7 +26,10 @@
       "name": "Generate Keyframe (GPT Image 2.6)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [480, 300],
+      "position": [
+        480,
+        300
+      ],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
@@ -40,15 +46,19 @@
         "duration": 5,
         "resolution": "720p",
         "aspectRatio": "16:9",
-        "firstFrameUrl": "={{ $json.data?.[0]?.url || '' }}",
         "waitForCompletion": true,
-        "maxWaitSeconds": 300
+        "additionalOptions": {
+          "firstFrameUrl": "={{ $json.data?.[0]?.url || '' }}"
+        }
       },
       "id": "orvado-seedance-1",
       "name": "Animate First Frame (Seedance 2.6)",
       "type": "n8n-nodes-orvado.orvado",
       "typeVersion": 1,
-      "position": [760, 300],
+      "position": [
+        760,
+        300
+      ],
       "credentials": {
         "orvadoApi": {
           "id": "REPLACE_WITH_YOUR_ORVADO_CREDENTIAL_ID",
@@ -98,7 +108,10 @@
       "name": "Format I2V Result",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1040, 300]
+      "position": [
+        1040,
+        300
+      ]
     }
   ],
   "connections": {
